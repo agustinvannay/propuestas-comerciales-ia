@@ -1,0 +1,1670 @@
+{
+  "name": "Automatizacion de Propuestas Comerciales Personalizadas (Airtable Trigger)",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model: \"claude-sonnet-4-6\", max_tokens: 400, temperature: 0.4, system: \"Eres un asistente comercial que redacta propuestas breves y personalizadas. Respondes UNICAMENTE con un objeto JSON valido, sin texto adicional ni backticks, con esta forma exacta: {\\\"valor_estimado\\\": number, \\\"complejidad\\\": \\\"Alta\\\"|\\\"Baja\\\", \\\"propuesta_texto\\\": string}. complejidad es Alta si valor_estimado es mayor o igual a 1000 o si el pedido requiere integraciones con varios sistemas externos.\", messages: [ { role: \"user\", content: \"Redacta una propuesta para este pedido.\\nCliente: \" + $('1_Airtable_Trigger').item.json.fields.cliente_nombre + \"\\nServicio: \" + $('1_Airtable_Trigger').item.json.fields.servicio_solicitado + \"\\nRequerimiento: \" + $('1_Airtable_Trigger').item.json.fields.requerimiento_original } ]}) }}",
+        "options": {}
+      },
+      "id": "a068d0e7-e2b3-430c-be57-b2d1214059b7",
+      "name": "2_Redactar_Propuesta_IA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2608,
+        192
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ZXpqgMYktPRFH6Rf",
+          "name": "Header Auth account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p1",
+              "name": "valor_estimado",
+              "type": "number",
+              "value": "={{ JSON.parse($json.content[0].text).valor_estimado }}"
+            },
+            {
+              "id": "p2",
+              "name": "complejidad",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content[0].text).complejidad }}"
+            },
+            {
+              "id": "p3",
+              "name": "propuesta_texto",
+              "type": "string",
+              "value": "={{ JSON.parse($json.content[0].text).propuesta_texto }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "57dd0dd6-56c0-4f06-b91b-efa05de474a8",
+      "name": "3_Parsear_JSON_IA",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2368,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appQ4wbcohXnIJH5m",
+          "mode": "list",
+          "cachedResultName": "Propuestas Comerciales IA",
+          "cachedResultUrl": "https://airtable.com/appQ4wbcohXnIJH5m"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblItucqcW1ehE7v0",
+          "mode": "list",
+          "cachedResultName": "Propuestas",
+          "cachedResultUrl": "https://airtable.com/appQ4wbcohXnIJH5m/tblItucqcW1ehE7v0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('1_Airtable_Trigger').item.json.id }}",
+            "valor_estimado": "={{ $json.valor_estimado }}",
+            "borrador_ia": "={{ $json.propuesta_texto }}",
+            "complejidad_ia": "={{ $json.complejidad }}",
+            "status": "Generada por IA"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "cliente_nombre",
+              "displayName": "cliente_nombre",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "cliente_email",
+              "displayName": "cliente_email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "servicio_solicitado",
+              "displayName": "servicio_solicitado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "requerimiento_original",
+              "displayName": "requerimiento_original",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "borrador_ia",
+              "displayName": "borrador_ia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "valor_estimado",
+              "displayName": "valor_estimado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "complejidad_ia",
+              "displayName": "complejidad_ia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Alta",
+                  "value": "Alta"
+                },
+                {
+                  "name": "Baja",
+                  "value": "Baja"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                },
+                {
+                  "name": "Generada por IA",
+                  "value": "Generada por IA"
+                },
+                {
+                  "name": "Aprobada por Humano",
+                  "value": "Aprobada por Humano"
+                },
+                {
+                  "name": "Requiere ajuste manual",
+                  "value": "Requiere ajuste manual"
+                },
+                {
+                  "name": "Enviada",
+                  "value": "Enviada"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "aprobacion_humana",
+              "displayName": "aprobacion_humana",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Si",
+                  "value": "Si"
+                },
+                {
+                  "name": "No",
+                  "value": "No"
+                },
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "fecha_creacion",
+              "displayName": "fecha_creacion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Errores",
+              "displayName": "Errores",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ffbe4c7f-cdfd-4231-afa6-0222eb498bac",
+      "name": "4_Airtable_Actualizar_IA",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -2128,
+        192
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "w94yNih8lPHUoXMq",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "r1",
+              "leftValue": "={{ $('3_Parsear_JSON_IA').item.json.valor_estimado }}",
+              "rightValue": 1000,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b3ed65ed-c95d-4aa7-8657-7536400e2562",
+      "name": "5_Router_Requiere_Revision",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1888,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BLV7G0ARH",
+          "mode": "list",
+          "cachedResultName": "aprobaciones-propuestas"
+        },
+        "message": "=Propuesta de alto valor para revisar.\nCliente: {{ $('1_Airtable_Trigger').item.json.fields.cliente_nombre }}\nValor estimado: {{ $('3_Parsear_JSON_IA').item.json.valor_estimado }}\n\nBorrador:\n{{ $('3_Parsear_JSON_IA').item.json.propuesta_texto }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Aprobar y enviar",
+            "disapproveLabel": "Requiere ajuste"
+          }
+        },
+        "options": {}
+      },
+      "id": "4e5958cc-c9a8-491e-9bd8-60ca6feaea1e",
+      "name": "6_Slack_HITL_Aprobacion",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        -1648,
+        80
+      ],
+      "webhookId": "adc486ed-1139-4e43-88c1-ce9c3f899a90",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "qC6i5TuQlLTz5Sat",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ap1",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c4651afa-48f0-4af2-b65d-8d6804f3eacc",
+      "name": "7_IF_Aprobado",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1408,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('1_Airtable_Trigger').item.json.fields.cliente_email }}",
+        "subject": "=Tu propuesta comercial - {{ $('1_Airtable_Trigger').item.json.fields.servicio_solicitado }}",
+        "message": "={{ $('3_Parsear_JSON_IA').item.json.propuesta_texto }}",
+        "options": {}
+      },
+      "id": "af2916a0-c453-4fb5-a751-3daa71fe2167",
+      "name": "8_Gmail_Enviar_VIP",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1168,
+        -32
+      ],
+      "webhookId": "363c06c8-3ef2-4686-ba5a-eddf258df21a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0ukYYNXrpaW4DqwZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appQ4wbcohXnIJH5m",
+          "mode": "list",
+          "cachedResultName": "Propuestas Comerciales IA",
+          "cachedResultUrl": "https://airtable.com/appQ4wbcohXnIJH5m"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblItucqcW1ehE7v0",
+          "mode": "list",
+          "cachedResultName": "Propuestas",
+          "cachedResultUrl": "https://airtable.com/appQ4wbcohXnIJH5m/tblItucqcW1ehE7v0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('1_Airtable_Trigger').item.json.id }}",
+            "status": "Enviada",
+            "aprobacion_humana": "Si"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "cliente_nombre",
+              "displayName": "cliente_nombre",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "cliente_email",
+              "displayName": "cliente_email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "servicio_solicitado",
+              "displayName": "servicio_solicitado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "requerimiento_original",
+              "displayName": "requerimiento_original",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "borrador_ia",
+              "displayName": "borrador_ia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "valor_estimado",
+              "displayName": "valor_estimado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "complejidad_ia",
+              "displayName": "complejidad_ia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Alta",
+                  "value": "Alta"
+                },
+                {
+                  "name": "Baja",
+                  "value": "Baja"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                },
+                {
+                  "name": "Generada por IA",
+                  "value": "Generada por IA"
+                },
+                {
+                  "name": "Aprobada por Humano",
+                  "value": "Aprobada por Humano"
+                },
+                {
+                  "name": "Requiere ajuste manual",
+                  "value": "Requiere ajuste manual"
+                },
+                {
+                  "name": "Enviada",
+                  "value": "Enviada"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "aprobacion_humana",
+              "displayName": "aprobacion_humana",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Si",
+                  "value": "Si"
+                },
+                {
+                  "name": "No",
+                  "value": "No"
+                },
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha_creacion",
+              "displayName": "fecha_creacion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Errores",
+              "displayName": "Errores",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "f3e0bc20-5df1-447b-bc36-401c4d8c87bf",
+      "name": "9_Airtable_Update_Enviada",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -928,
+        -32
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "w94yNih8lPHUoXMq",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appQ4wbcohXnIJH5m",
+          "mode": "list",
+          "cachedResultName": "Propuestas Comerciales IA",
+          "cachedResultUrl": "https://airtable.com/appQ4wbcohXnIJH5m"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblItucqcW1ehE7v0",
+          "mode": "list",
+          "cachedResultName": "Propuestas",
+          "cachedResultUrl": "https://airtable.com/appQ4wbcohXnIJH5m/tblItucqcW1ehE7v0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('1_Airtable_Trigger').item.json.id }}",
+            "status": "Requiere ajuste manual",
+            "aprobacion_humana": "No"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "cliente_nombre",
+              "displayName": "cliente_nombre",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "cliente_email",
+              "displayName": "cliente_email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "servicio_solicitado",
+              "displayName": "servicio_solicitado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "requerimiento_original",
+              "displayName": "requerimiento_original",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "borrador_ia",
+              "displayName": "borrador_ia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "valor_estimado",
+              "displayName": "valor_estimado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "complejidad_ia",
+              "displayName": "complejidad_ia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Alta",
+                  "value": "Alta"
+                },
+                {
+                  "name": "Baja",
+                  "value": "Baja"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                },
+                {
+                  "name": "Generada por IA",
+                  "value": "Generada por IA"
+                },
+                {
+                  "name": "Aprobada por Humano",
+                  "value": "Aprobada por Humano"
+                },
+                {
+                  "name": "Requiere ajuste manual",
+                  "value": "Requiere ajuste manual"
+                },
+                {
+                  "name": "Enviada",
+                  "value": "Enviada"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "aprobacion_humana",
+              "displayName": "aprobacion_humana",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Si",
+                  "value": "Si"
+                },
+                {
+                  "name": "No",
+                  "value": "No"
+                },
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "fecha_creacion",
+              "displayName": "fecha_creacion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Errores",
+              "displayName": "Errores",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "550bb55f-4e78-4348-8063-9a98c790c416",
+      "name": "10_Airtable_Update_Rechazada",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -1168,
+        176
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "w94yNih8lPHUoXMq",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('1_Airtable_Trigger').item.json.fields.cliente_email }}",
+        "subject": "=Tu propuesta comercial - {{ $('1_Airtable_Trigger').item.json.fields.servicio_solicitado }}",
+        "message": "={{ $('3_Parsear_JSON_IA').item.json.propuesta_texto }}",
+        "options": {}
+      },
+      "id": "d2d58a5d-e64b-413e-a84c-5fdf28454ec8",
+      "name": "11_Gmail_Enviar_Estandar",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1648,
+        320
+      ],
+      "webhookId": "aba8325c-7a19-4580-819e-0b5d9025b0d8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0ukYYNXrpaW4DqwZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appQ4wbcohXnIJH5m",
+          "mode": "list",
+          "cachedResultName": "Propuestas Comerciales IA",
+          "cachedResultUrl": "https://airtable.com/appQ4wbcohXnIJH5m"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblItucqcW1ehE7v0",
+          "mode": "list",
+          "cachedResultName": "Propuestas",
+          "cachedResultUrl": "https://airtable.com/appQ4wbcohXnIJH5m/tblItucqcW1ehE7v0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('1_Airtable_Trigger').item.json.id }}",
+            "status": "Enviada"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "cliente_nombre",
+              "displayName": "cliente_nombre",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "cliente_email",
+              "displayName": "cliente_email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "servicio_solicitado",
+              "displayName": "servicio_solicitado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "requerimiento_original",
+              "displayName": "requerimiento_original",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "borrador_ia",
+              "displayName": "borrador_ia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "valor_estimado",
+              "displayName": "valor_estimado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "complejidad_ia",
+              "displayName": "complejidad_ia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Alta",
+                  "value": "Alta"
+                },
+                {
+                  "name": "Baja",
+                  "value": "Baja"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                },
+                {
+                  "name": "Generada por IA",
+                  "value": "Generada por IA"
+                },
+                {
+                  "name": "Aprobada por Humano",
+                  "value": "Aprobada por Humano"
+                },
+                {
+                  "name": "Requiere ajuste manual",
+                  "value": "Requiere ajuste manual"
+                },
+                {
+                  "name": "Enviada",
+                  "value": "Enviada"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "aprobacion_humana",
+              "displayName": "aprobacion_humana",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Si",
+                  "value": "Si"
+                },
+                {
+                  "name": "No",
+                  "value": "No"
+                },
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "fecha_creacion",
+              "displayName": "fecha_creacion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Errores",
+              "displayName": "Errores",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "c553bb1d-866f-47dc-aa6c-c1abc0fddece",
+      "name": "12_Airtable_Update_Enviada_Estandar",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -1408,
+        320
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "w94yNih8lPHUoXMq",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appQ4wbcohXnIJH5m",
+          "mode": "list",
+          "cachedResultName": "Propuestas Comerciales IA",
+          "cachedResultUrl": "https://airtable.com/appQ4wbcohXnIJH5m"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblZjLEcep2Nv2V8F",
+          "mode": "list",
+          "cachedResultName": "Errores",
+          "cachedResultUrl": "https://airtable.com/appQ4wbcohXnIJH5m/tblZjLEcep2Nv2V8F"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nodo_origen": "2_Redactar_Propuesta_IA",
+            "mensaje_error": "=={{ $json.error.message }}",
+            "intentos_realizados": 3,
+            "propuesta": "={{ [$('1_Airtable_Trigger').item.json.id] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "error_id",
+              "displayName": "error_id",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "propuesta",
+              "displayName": "propuesta",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nodo_origen",
+              "displayName": "nodo_origen",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mensaje_error",
+              "displayName": "mensaje_error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "intentos_realizados",
+              "displayName": "intentos_realizados",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "aa9c2c2a-58e4-46e3-89cd-39d7a71642c9",
+      "name": "13_Airtable_Log_Error",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -2608,
+        400
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "w94yNih8lPHUoXMq",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appQ4wbcohXnIJH5m",
+          "mode": "list",
+          "cachedResultName": "Propuestas Comerciales IA",
+          "cachedResultUrl": "https://airtable.com/appQ4wbcohXnIJH5m"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblItucqcW1ehE7v0",
+          "mode": "list",
+          "cachedResultName": "Propuestas",
+          "cachedResultUrl": "https://airtable.com/appQ4wbcohXnIJH5m/tblItucqcW1ehE7v0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('1_Airtable_Trigger').item.json.id }}",
+            "status": "Error"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "cliente_nombre",
+              "displayName": "cliente_nombre",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "cliente_email",
+              "displayName": "cliente_email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "servicio_solicitado",
+              "displayName": "servicio_solicitado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "requerimiento_original",
+              "displayName": "requerimiento_original",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "borrador_ia",
+              "displayName": "borrador_ia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "valor_estimado",
+              "displayName": "valor_estimado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "complejidad_ia",
+              "displayName": "complejidad_ia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Alta",
+                  "value": "Alta"
+                },
+                {
+                  "name": "Baja",
+                  "value": "Baja"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                },
+                {
+                  "name": "Generada por IA",
+                  "value": "Generada por IA"
+                },
+                {
+                  "name": "Aprobada por Humano",
+                  "value": "Aprobada por Humano"
+                },
+                {
+                  "name": "Requiere ajuste manual",
+                  "value": "Requiere ajuste manual"
+                },
+                {
+                  "name": "Enviada",
+                  "value": "Enviada"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "aprobacion_humana",
+              "displayName": "aprobacion_humana",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Si",
+                  "value": "Si"
+                },
+                {
+                  "name": "No",
+                  "value": "No"
+                },
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                }
+              ],
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "fecha_creacion",
+              "displayName": "fecha_creacion",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Errores",
+              "displayName": "Errores",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "cc6c4cd2-089d-4300-a9b8-fbd448830283",
+      "name": "14_Airtable_Update_Status_Error",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -2368,
+        400
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "w94yNih8lPHUoXMq",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "appQ4wbcohXnIJH5m",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tblItucqcW1ehE7v0",
+          "mode": "id"
+        },
+        "triggerField": "fecha_creacion",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2848,
+        192
+      ],
+      "id": "a9f2d9d8-bb4f-4888-a37a-0040f635258e",
+      "name": "1_Airtable_Trigger",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "w94yNih8lPHUoXMq",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "2_Redactar_Propuesta_IA": {
+      "main": [
+        [
+          {
+            "node": "3_Parsear_JSON_IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "13_Airtable_Log_Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3_Parsear_JSON_IA": {
+      "main": [
+        [
+          {
+            "node": "4_Airtable_Actualizar_IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4_Airtable_Actualizar_IA": {
+      "main": [
+        [
+          {
+            "node": "5_Router_Requiere_Revision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5_Router_Requiere_Revision": {
+      "main": [
+        [
+          {
+            "node": "6_Slack_HITL_Aprobacion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "11_Gmail_Enviar_Estandar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6_Slack_HITL_Aprobacion": {
+      "main": [
+        [
+          {
+            "node": "7_IF_Aprobado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "7_IF_Aprobado": {
+      "main": [
+        [
+          {
+            "node": "8_Gmail_Enviar_VIP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "10_Airtable_Update_Rechazada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "8_Gmail_Enviar_VIP": {
+      "main": [
+        [
+          {
+            "node": "9_Airtable_Update_Enviada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "11_Gmail_Enviar_Estandar": {
+      "main": [
+        [
+          {
+            "node": "12_Airtable_Update_Enviada_Estandar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "13_Airtable_Log_Error": {
+      "main": [
+        [
+          {
+            "node": "14_Airtable_Update_Status_Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1_Airtable_Trigger": {
+      "main": [
+        [
+          {
+            "node": "2_Redactar_Propuesta_IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4245432d-6e12-45cd-a881-50843a321924",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8ea4e3c099bce3a9f65fcdd01ffe81594090e8fe4c31000c31fc637b3d670d72"
+  },
+  "nodeGroups": [],
+  "id": "kei22pH7wOxPzFSV",
+  "tags": []
+}
